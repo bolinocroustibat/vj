@@ -1,20 +1,57 @@
-name: Deploy to prod when tag
+name: Check, and deploy to prod on tag
 
 on:
   push:
-    tags:
-      - '*'
+    branches: main
+    tags: "*"
+  pull_request:
+    branches: main
 
 jobs:
+  check-frontend:
+    name: Biome check and Vite build of the frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Cache Bun dependencies
+        uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('frontend/bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies with Bun
+        run: bun install --frozen-lockfile
+
+      - name: Lint and format
+        run: bunx biome ci .
+
+      - name: Build with Vite
+        run: bun run build
+
   bump-version:
     name: Bump version to ${{ github.ref_name }}
     runs-on: ubuntu-latest
+    # The jobs below depend on this one, so they also run on a tag only
+    needs: check-frontend
+    if: github.ref_type == 'tag'
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v6
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
           cache-dependency-glob: "api/uv.lock"
@@ -25,13 +62,8 @@ jobs:
           sed -i 's/^ *version.*=.*"\([^"]*\)".*/version = "${{ github.ref_name }}"/' ./pyproject.toml
           uv lock
 
-      - name: Bump version in package.json to ${{ github.ref_name }}
-        run: |
-          cd frontend
-          sed -E -i 's/"version":[[:space:]]"[0-9]+.[0-9]+.[0-9]+"/"version":\ "${{ github.ref_name }}"/g' ./package.json
-
-      - name: Commit and push updated pyproject.toml and package.json
-        uses: stefanzweifel/git-auto-commit-action@v5
+      - name: Commit and push updated pyproject.toml and uv.lock
+        uses: stefanzweifel/git-auto-commit-action@v7
         with:
           branch: main
           commit_message: "chore: bump version to ${{ github.ref_name }}"
@@ -45,17 +77,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push api Docker images to ghcr.io/${{ github.repository }}
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v7
         with:
           context: ./api
           push: true
@@ -64,7 +96,7 @@ jobs:
             ghcr.io/bolinocroustibat/vj-api:${{ github.ref_name }}
 
       - name: Build and push frontend Docker images to ghcr.io/${{ github.repository }}
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v7
         with:
           context: ./frontend
           push: true
@@ -125,7 +157,7 @@ jobs:
     if: success()  # Only create Sentry release if deployment succeeded
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Create Sentry release
         uses: getsentry/action-release@v3
