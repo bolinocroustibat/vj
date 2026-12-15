@@ -21,6 +21,10 @@ RUN uv sync --locked
 # Document that the container listens on internal port 8000
 EXPOSE 8000
 
+# App version and Sentry release, set by CI from the git tag
+ARG APP_VERSION
+ENV APP_VERSION=${APP_VERSION}
+
 # Run migrations, collect static files, and start the server
 CMD uv run python manage.py migrate && \
     uv run python manage.py collectstatic --noinput && \
