@@ -1,5 +1,5 @@
 # Use official uv image with Python 3.14 with uv preinstalled
-# (alpine is smaller, but longer to build and less compatible with setuptools-scm)
+# (alpine is smaller, but longer to build and less compatible)
 # https://docs.astral.sh/uv/guides/integration/docker/
 FROM ghcr.io/astral-sh/uv:python3.14-trixie-slim
 
@@ -21,8 +21,8 @@ RUN uv sync --locked
 # Document that the container listens on internal port 8000
 EXPOSE 8000
 
-# App version and Sentry release, set by CI from the git tag
-ARG APP_VERSION
+# App version, set by CI from the git tag
+ARG APP_VERSION=dev
 ENV APP_VERSION=${APP_VERSION}
 
 # Run migrations, collect static files, and start the server

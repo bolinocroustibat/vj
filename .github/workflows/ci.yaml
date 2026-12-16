@@ -40,43 +40,11 @@ jobs:
       - name: Build with Vite
         run: bun run build
 
-  bump-version:
-    name: Bump version to ${{ github.ref_name }}
-    runs-on: ubuntu-latest
+  build-and-push:
+    name: Build and push Docker images ${{ github.ref_name }}
     # The jobs below depend on this one, so they also run on a tag only
     needs: check-frontend
     if: github.ref_type == 'tag'
-    permissions:
-      contents: write
-    steps:
-      - name: Checkout repo
-        uses: actions/checkout@v7
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.2
-        with:
-          enable-cache: true
-          cache-dependency-glob: "api/uv.lock"
-
-      - name: Bump version in pyproject.toml and uv.lock to ${{ github.ref_name }}
-        run: |
-          cd api
-          # The v of the tag is dropped: the app adds its own
-          sed -i "s/^ *version.*=.*\"\([^\"]*\)\".*/version = \"${GITHUB_REF_NAME#v}\"/" ./pyproject.toml
-          uv lock
-
-      - name: Commit and push updated pyproject.toml and uv.lock
-        uses: stefanzweifel/git-auto-commit-action@v7
-        with:
-          branch: main
-          commit_message: "chore: bump version to ${{ github.ref_name }}"
-          commit_user_name: Adrien Carpentier
-          commit_user_email: me@adriencarpentier.com
-          commit_author: Adrien Carpentier <me@adriencarpentier.com>
-
-  build-and-push:
-    name: Build and push Docker images ${{ github.ref_name }}
-    needs: bump-version
     runs-on: ubuntu-latest
     permissions:
       contents: read

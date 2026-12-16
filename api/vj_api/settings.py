@@ -165,16 +165,15 @@ with Path("pyproject.toml").open("rb") as f:
     pyproject: dict = tomllib.load(f)
 APP_NAME: str = pyproject["project"]["name"]
 DESCRIPTION: str = pyproject["project"]["description"]
-# Git tag, set by CI in the Docker image. The Sentry release created by CI has the same name.
-APP_VERSION: str = os.getenv("APP_VERSION", "")
-VERSION: str = APP_VERSION.removeprefix("v") or pyproject["project"]["version"]
+# Git tag, passed to the image by CI. The Sentry release created by CI has the same name.
+VERSION: str = os.getenv("APP_VERSION", "dev")
 
 # Sentry configuration
 if ENVIRONMENT != "local":
     sentry_sdk.init(
         dsn="https://547ba3ff493c488b93129847d6f2bb4d@o352691.ingest.sentry.io/4503999686508544",
         integrations=[DjangoIntegration()],
-        release=APP_VERSION,
+        release=VERSION,
         environment=ENVIRONMENT,
         # Set traces_sample_rate to 1.0 to capture 100%
         # of transactions for performance monitoring.
