@@ -32,7 +32,8 @@ services:
       db:
         condition: service_healthy
     volumes:
-      - static_volume:/app/static
+      # Served by Nginx on the host
+      - ./static:/app/static
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
     ulimits:
@@ -79,7 +80,7 @@ services:
         DEBUG: ${DEBUG:-false}
         FRONTEND_NEW_VIDEO_REQUEST_DELAY: ${FRONTEND_NEW_VIDEO_REQUEST_DELAY:-8}
         FRONTEND_VIDEO_SWITCH_DELAY: ${FRONTEND_VIDEO_SWITCH_DELAY:-2}
-        FRONTEND_YOUTUBE_THEMES: ${FRONTEND_YOUTUBE_THEMES:-""}
+        FRONTEND_YOUTUBE_THEMES: ${FRONTEND_YOUTUBE_THEMES:-}
         FRONTEND_BEAT_DETECTION_ENERGY_THRESHOLD: ${FRONTEND_BEAT_DETECTION_ENERGY_THRESHOLD:-1000}
         FRONTEND_BEAT_DETECTION_BASS_THRESHOLD: ${FRONTEND_BEAT_DETECTION_BASS_THRESHOLD:-300}
         FRONTEND_BEAT_DETECTION_BEAT_COOLDOWN: ${FRONTEND_BEAT_DETECTION_BEAT_COOLDOWN:-300}
@@ -102,4 +103,3 @@ services:
 
 volumes:
   postgres_data:
-  static_volume:

@@ -43,7 +43,7 @@ The application will be available at:
 
 This will start both the Django application, PostgreSQL database, and the frontend application. The setup includes:
 - Persistent database storage using Docker volumes (`postgres_data`)
-- Persistent static files storage (`static_volume`)
+- Persistent static files storage (`./static`, served by Nginx in production)
 - Automatic database initialization and migrations
 - Frontend automatically configured to communicate with the backend API via Docker internal networking
 - PostgreSQL database accessible at `localhost:${POSTGRES_PORT}` (defaults to 5432) with:
