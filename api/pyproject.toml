@@ -15,7 +15,7 @@ dependencies = [
     "orjson>=3.11.3",
     "psycopg>=3.2.10",
     "psycopg-binary>=3.2.10",
-    "sentry-sdk>=2.37.0",
+    "sentry-sdk>=2.37.0,<3.0.0",
     "uvicorn>=0.35.0",
 ]
 requires-python = ">=3.11,<3.15"
@@ -27,9 +27,17 @@ homepage = "https://vj.adriencarpentier.com/api"
 
 [dependency-groups]
 dev = [
-    "ruff>=0.11.12,<0.16.0",
+    "ruff>=0.17.7",
 ]
 
 [tool.ruff]
 line-length = 100
-lint = { extend-select = ["ASYNC", "I", "PTH"] }
+
+[tool.ruff.lint]
+extend-select = ["ASYNC", "I", "PTH"]
+# One failing video or API call must not stop the others
+ignore = ["BLE001"]
+
+[tool.ruff.lint.per-file-ignores]
+# Django migrations use class-level list defaults (`dependencies`, `operations`).
+"**/migrations/*.py" = ["RUF012"]

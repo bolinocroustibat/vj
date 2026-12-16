@@ -34,7 +34,7 @@ def get_video_from_theme(request, theme_name: str) -> dict:
     """
     Get a random YouTube video ID a given theme.
     """
-    theme, created = Theme.objects.get_or_create(name=theme_name)
+    theme, _created = Theme.objects.get_or_create(name=theme_name)
     return return_random_video_info(theme=theme)
 
 
@@ -125,12 +125,10 @@ def update_videos_duration_from_youtube(videos: list[Video]) -> list[Video]:
                             video.save()
                         except IntegrityError as e:
                             logger.error(
-                                f"Video \"{video.youtube_id}\" couldn't be updated because of a duplicate: {str(e)}'. This error should not happen."
+                                f"Video \"{video.youtube_id}\" couldn't be updated because of a duplicate: {e!s}'. This error should not happen."
                             )
                         except Exception as e:
-                            logger.error(
-                                f'Error updating video "{video.youtube_id}" in DB: {str(e)}'
-                            )
+                            logger.error(f'Error updating video "{video.youtube_id}" in DB: {e!s}')
                         else:
                             videos[idx] = video  # update the element in the response list
             except Exception as e:
@@ -223,9 +221,9 @@ def populate_db(videos: list[Video]) -> None:
             v.save()
             logger.info(f'Saved a new video ID "{v.pk}" in DB')
         except IntegrityError as e:
-            logger.warning(f'Video "{v.youtube_id}" already in DB: {str(e)}')
+            logger.warning(f'Video "{v.youtube_id}" already in DB: {e!s}')
         except Exception as e:
-            logger.error(f'Error saving video "{v.youtube_id}" in DB: {str(e)}')
+            logger.error(f'Error saving video "{v.youtube_id}" in DB: {e!s}')
 
 
 def get_channel_id(channel_name: str) -> str:

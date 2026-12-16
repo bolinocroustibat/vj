@@ -51,7 +51,7 @@ def get_videos_from_youtube(
             timeout=YOUTUBE_API_TIMEOUT,
         ).content
     except niquests.RequestException as e:
-        logger.error(f"Error calling YouTube search API: {str(e)}")
+        logger.error(f"Error calling YouTube search API: {e!s}")
         return None
 
     content: dict = json.loads(response_content)
@@ -94,7 +94,7 @@ def update_videos_view_count_from_youtube(videos: list[Video]) -> list[Video]:
             timeout=YOUTUBE_API_TIMEOUT,
         ).content
     except niquests.RequestException as e:
-        logger.error(f"Error calling YouTube videos API: {str(e)}")
+        logger.error(f"Error calling YouTube videos API: {e!s}")
         return videos
 
     content: dict = json.loads(response_content)
@@ -113,12 +113,10 @@ def update_videos_view_count_from_youtube(videos: list[Video]) -> list[Video]:
                             video.save()
                         except IntegrityError as e:
                             logger.error(
-                                f"Video \"{video.youtube_id}\" couldn't be updated because of a duplicate: {str(e)}'. This error should not happen."
+                                f"Video \"{video.youtube_id}\" couldn't be updated because of a duplicate: {e!s}'. This error should not happen."
                             )
                         except Exception as e:
-                            logger.error(
-                                f'Error updating video "{video.youtube_id}" in DB: {str(e)}'
-                            )
+                            logger.error(f'Error updating video "{video.youtube_id}" in DB: {e!s}')
                         else:
                             videos[idx] = video
             except Exception as e:
@@ -140,7 +138,7 @@ def update_videos_duration_from_youtube(videos: list[Video]) -> list[Video]:
             timeout=YOUTUBE_API_TIMEOUT,
         ).content
     except niquests.RequestException as e:
-        logger.error(f"Error calling YouTube videos API: {str(e)}")
+        logger.error(f"Error calling YouTube videos API: {e!s}")
         return videos
 
     content: dict = json.loads(response_content)
@@ -160,12 +158,10 @@ def update_videos_duration_from_youtube(videos: list[Video]) -> list[Video]:
                             video.save()
                         except IntegrityError as e:
                             logger.error(
-                                f"Video \"{video.youtube_id}\" couldn't be updated because of a duplicate: {str(e)}'. This error should not happen."
+                                f"Video \"{video.youtube_id}\" couldn't be updated because of a duplicate: {e!s}'. This error should not happen."
                             )
                         except Exception as e:
-                            logger.error(
-                                f'Error updating video "{video.youtube_id}" in DB: {str(e)}'
-                            )
+                            logger.error(f'Error updating video "{video.youtube_id}" in DB: {e!s}')
                         else:
                             videos[idx] = video
             except Exception as e:
@@ -190,7 +186,7 @@ def get_channel_id(channel_name: str) -> str:
             timeout=YOUTUBE_API_TIMEOUT,
         ).content
     except niquests.RequestException as e:
-        logger.error(f"Error getting channel ID: {str(e)}")
+        logger.error(f"Error getting channel ID: {e!s}")
         raise Http404("Channel not found") from e
 
     content: dict = json.loads(response_content)

@@ -10,6 +10,6 @@ def populate_db(videos: list[Video]) -> None:
             v.save()
             logger.info(f'Saved a new video ID "{v.pk}" in DB')
         except IntegrityError as e:
-            logger.warning(f'Video "{v.youtube_id}" already in DB: {str(e)}')
+            logger.warning(f'Video "{v.youtube_id}" already in DB: {e!s}')
         except Exception as e:
-            logger.error(f'Error saving video "{v.youtube_id}" in DB: {str(e)}')
+            logger.error(f'Error saving video "{v.youtube_id}" in DB: {e!s}')
